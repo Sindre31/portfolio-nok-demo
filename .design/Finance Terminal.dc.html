@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#0A0D10; color:#E6EDF3; font-family:'IBM Plex Sans',sans-serif; }
+  * { box-sizing:border-box; }
+  input, select, textarea, button { font-family:inherit; }
+  input:focus, select:focus, textarea:focus, button:focus { outline:1px solid #2E3A44; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+</style>
+</helmet>
+
+<sc-if value="{{ showLock }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div style="width:100%; max-width:380px; background:#11161B; border:1px solid #1E262E; padding:36px 32px; animation:fadeIn 0.3s ease;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:2px; color:#5C6B76; margin-bottom:6px;">PORTFOLIO://NOK</div>
+      <div style="font-size:22px; font-weight:600; margin-bottom:24px;">{{ lockTitle }}</div>
+      <input type="password" placeholder="Passcode" value="{{ passInput }}" onChange="{{ onPassInput }}" onKeyDown="{{ onPassKey }}" style="width:100%; background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:12px 14px; font-size:16px; font-family:'IBM Plex Mono',monospace; letter-spacing:3px;">
+      <sc-if value="{{ passError }}" hint-placeholder-val="{{ false }}">
+        <div style="color:#F0716E; font-size:13px; margin-top:10px; font-family:'IBM Plex Mono',monospace;">{{ passError }}</div>
+      </sc-if>
+      <button onClick="{{ onLockSubmit }}" style="width:100%; margin-top:18px; background:#34D399; color:#0A0D10; border:none; padding:12px; font-size:14px; font-weight:600; letter-spacing:1px; cursor:pointer; font-family:'IBM Plex Mono',monospace;">{{ lockBtn }}</button>
+      <div style="color:#5C6B76; font-size:12px; margin-top:20px; line-height:1.5;">All data is stored only in this browser. Nothing is sent to a server. No names or addresses are stored anywhere.</div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showApp }}" hint-placeholder-val="{{ true }}">
+  <div style="min-height:100vh; display:flex; flex-direction:column;">
+
+    <div style="border-bottom:1px solid #1E262E; background:#0D1114; position:sticky; top:0; z-index:10;">
+      <div style="max-width:1200px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:2px; color:#34D399; padding:16px 0; font-weight:600;">PORTFOLIO://NOK</div>
+        <div style="display:flex; gap:2px; flex:1; min-width:280px;">
+          <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+            <button onClick="{{ tab.onClick }}" style="{{ tab.style }}">{{ tab.label }}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{ onLock }}" style="background:none; border:1px solid #2E3A44; color:#7D8890; padding:6px 14px; font-size:12px; font-family:'IBM Plex Mono',monospace; cursor:pointer; letter-spacing:1px;" style-hover="border-color:#34D399; color:#34D399;">LOCK</button>
+      </div>
+    </div>
+
+    <div style="max-width:1200px; margin:0 auto; padding:28px 20px 80px; width:100%;">
+
+      <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex; flex-direction:column; gap:28px;">
+
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:2px; color:#5C6B76; margin-bottom:8px;">NET WORTH (ASSETS)</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:44px; font-weight:600; line-height:1;">{{ netWorthFmt }}</div>
+            </div>
+            <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ onLoadDemo }}" style="background:none; border:1px dashed #2E3A44; color:#7D8890; padding:10px 18px; font-size:13px; font-family:'IBM Plex Mono',monospace; cursor:pointer;" style-hover="border-color:#34D399; color:#34D399;">Load sample data →</button>
+            </sc-if>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; height:10px; background:#11161B; overflow:hidden;">
+              <sc-for list="{{ allocSegs }}" as="seg" hint-placeholder-count="3">
+                <div style="{{ seg.style }}"></div>
+              </sc-for>
+            </div>
+            <div style="display:flex; gap:24px; flex-wrap:wrap;">
+              <sc-for list="{{ allocLegend }}" as="leg" hint-placeholder-count="3">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div style="{{ leg.dotStyle }}"></div>
+                  <span style="font-size:13px; color:#7D8890;">{{ leg.name }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:13px;">{{ leg.valueFmt }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#5C6B76;">{{ leg.pct }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#11161B; border:1px solid #1E262E; padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76;">NET WORTH HISTORY</div>
+              <div style="{{ nwChangeStyle }}">{{ nwChangeFmt }}</div>
+            </div>
+            <sc-if value="{{ hasHistory }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#5C6B76;">high {{ nwMaxFmt }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#5C6B76;">low {{ nwMinFmt }}</span>
+                </div>
+                <svg viewBox="0 0 600 170" preserveAspectRatio="none" style="width:100%; height:150px; display:block;">
+                  <path d="{{ nwArea }}" fill="{{ nwStroke }}" opacity="0.10"></path>
+                  <polyline points="{{ nwPoints }}" fill="none" stroke="{{ nwStroke }}" style="stroke-width:2;"></polyline>
+                </svg>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#5C6B76;">{{ nwStartLabel }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#5C6B76;">{{ nwEndLabel }}</span>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}">
+              <div style="color:#5C6B76; font-size:13px; line-height:1.6;">A snapshot of your net worth is saved automatically each day you update balances, holdings or transactions. The chart appears once there are two or more days of history.</div>
+            </sc-if>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+            <div style="background:#11161B; border:1px solid #1E262E; padding:20px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76; margin-bottom:16px;">SPENDING · LAST 6 MONTHS</div>
+              <div style="display:flex; align-items:flex-end; gap:8px; height:130px;">
+                <sc-for list="{{ trendBars }}" as="bar" hint-placeholder-count="6">
+                  <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-end; height:100%; gap:6px; min-width:0;">
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#7D8890; text-align:center; white-space:nowrap; overflow:hidden;">{{ bar.amountK }}</div>
+                    <div style="{{ bar.style }}"></div>
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#5C6B76; text-align:center;">{{ bar.label }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="background:#11161B; border:1px solid #1E262E; padding:20px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76; margin-bottom:16px;">RECENT TRANSACTIONS</div>
+              <div style="display:flex; flex-direction:column;">
+                <sc-for list="{{ recentTx }}" as="t" hint-placeholder-count="6">
+                  <div style="display:flex; align-items:baseline; gap:12px; padding:7px 0; border-bottom:1px solid #161C22;">
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5C6B76; flex-shrink:0;">{{ t.dateFmt }}</span>
+                    <span style="font-size:13px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ t.desc }}</span>
+                    <span style="{{ t.amountStyle }}">{{ t.amountFmt }}</span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ noTx }}" hint-placeholder-val="{{ false }}">
+                  <div style="color:#5C6B76; font-size:13px; padding:12px 0;">No transactions yet — use the Import tab.</div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isTransactions }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; flex-direction:column; gap:24px;">
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button onClick="{{ onPrevMonth }}" style="background:#11161B; border:1px solid #2E3A44; color:#E6EDF3; width:34px; height:34px; cursor:pointer; font-size:16px;">‹</button>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600; min-width:130px; text-align:center;">{{ monthLabel }}</div>
+              <button onClick="{{ onNextMonth }}" style="background:#11161B; border:1px solid #2E3A44; color:#E6EDF3; width:34px; height:34px; cursor:pointer; font-size:16px;">›</button>
+            </div>
+            <div style="display:flex; gap:28px; flex-wrap:wrap;">
+              <div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:#5C6B76;">SPENT</div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600;">{{ monthSpendFmt }}</div>
+              </div>
+              <div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:#5C6B76;">IN</div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600; color:#34D399;">{{ monthInFmt }}</div>
+              </div>
+              <div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:#5C6B76;">VS PREV MONTH</div>
+                <div style="{{ momStyle }}">{{ momFmt }}</div>
+              </div>
+            </div>
+          </div>
+
+          <sc-if value="{{ hasCatBars }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#11161B; border:1px solid #1E262E; padding:20px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76; margin-bottom:16px;">BY CATEGORY</div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <sc-for list="{{ catBars }}" as="cb" hint-placeholder-count="5">
+                  <div style="display:grid; grid-template-columns:110px 1fr 90px; align-items:center; gap:12px;">
+                    <span style="font-size:13px; color:#AEB9C2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ cb.name }}</span>
+                    <div style="height:14px; background:#0A0D10;"><div style="{{ cb.barStyle }}"></div></div>
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; text-align:right;">{{ cb.amountFmt }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <input placeholder="Filter by text, account or category…" value="{{ filter }}" onChange="{{ onFilter }}" style="background:#11161B; border:1px solid #1E262E; color:#E6EDF3; padding:10px 14px; font-size:14px; width:100%; max-width:400px;">
+            <div style="background:#11161B; border:1px solid #1E262E;">
+              <sc-for list="{{ txRows }}" as="r" hint-placeholder-count="8">
+                <div style="display:grid; grid-template-columns:76px minmax(140px,1fr) minmax(110px,150px) 130px 110px 30px; align-items:center; gap:10px; padding:9px 16px; border-bottom:1px solid #161C22;">
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#5C6B76;">{{ r.dateFmt }}</span>
+                  <span style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ r.desc }}</span>
+                  <span style="font-size:11px; color:#5C6B76; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'IBM Plex Mono',monospace;">{{ r.account }}</span>
+                  <select value="{{ r.category }}" onChange="{{ r.onCat }}" style="background:#0A0D10; border:1px solid #2E3A44; color:#AEB9C2; font-size:12px; padding:4px 6px; width:100%;">
+                    <sc-for list="{{ r.catOpts }}" as="o" hint-placeholder-count="3">
+                      <option value="{{ o.v }}">{{ o.v }}</option>
+                    </sc-for>
+                  </select>
+                  <span style="{{ r.amountStyle }}">{{ r.amountFmt }}</span>
+                  <button onClick="{{ r.onRemove }}" title="Delete" style="background:none; border:none; color:#3A4650; cursor:pointer; font-size:14px;" style-hover="color:#F0716E;">×</button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ noTxRows }}" hint-placeholder-val="{{ false }}">
+                <div style="color:#5C6B76; font-size:13px; padding:20px;">No transactions in this month.</div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isImport }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; flex-direction:column; gap:20px; max-width:860px;">
+          <div style="background:#11161B; border:1px solid #1E262E; padding:20px; display:flex; flex-direction:column; gap:14px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76;">PASTE TRANSACTIONS</div>
+            <div style="font-size:13px; color:#7D8890; line-height:1.6;">Copy rows from your online bank, or open a PDF statement, select all (Ctrl/Cmd+A), copy, and paste below. Any line containing a date and an amount is picked up — extra text is ignored. Works with Sparebanken Møre and Trumf exports.</div>
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:13px; color:#AEB9C2;">Account:</span>
+              <select value="{{ importAccount }}" onChange="{{ onImportAccount }}" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; font-size:13px; padding:8px 10px;">
+                <sc-for list="{{ accountOpts }}" as="o" hint-placeholder-count="4">
+                  <option value="{{ o.v }}">{{ o.v }}</option>
+                </sc-for>
+              </select>
+            </div>
+            <textarea value="{{ importText }}" onChange="{{ onImportText }}" placeholder="01.06.2026  REMA 1000 MOA  -432,50&#10;02.06.2026  VIPPS*OLA  -250,00&#10;…" rows="10" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:12px; font-size:13px; font-family:'IBM Plex Mono',monospace; width:100%; resize:vertical; line-height:1.6;"></textarea>
+            <div style="display:flex; gap:10px;">
+              <button onClick="{{ onParse }}" style="background:#34D399; color:#0A0D10; border:none; padding:10px 22px; font-size:13px; font-weight:600; cursor:pointer; font-family:'IBM Plex Mono',monospace; letter-spacing:1px;">PARSE</button>
+            </div>
+          </div>
+
+          <sc-if value="{{ hasPreview }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#11161B; border:1px solid #1E262E; padding:20px; display:flex; flex-direction:column; gap:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76;">{{ previewSummary }}</div>
+                <button onClick="{{ onFlipSigns }}" style="background:none; border:1px solid #2E3A44; color:#7D8890; padding:6px 12px; font-size:12px; cursor:pointer; font-family:'IBM Plex Mono',monospace;">Flip all signs ±</button>
+              </div>
+              <div style="max-height:340px; overflow-y:auto; border:1px solid #161C22;">
+                <sc-for list="{{ previewRows }}" as="p" hint-placeholder-count="5">
+                  <div style="{{ p.rowStyle }}">
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#5C6B76;">{{ p.dateFmt }}</span>
+                    <span style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ p.desc }}</span>
+                    <select value="{{ p.category }}" onChange="{{ p.onCat }}" style="background:#0A0D10; border:1px solid #2E3A44; color:#AEB9C2; font-size:12px; padding:3px 6px;">
+                      <sc-for list="{{ p.catOpts }}" as="o" hint-placeholder-count="3">
+                        <option value="{{ o.v }}">{{ o.v }}</option>
+                      </sc-for>
+                    </select>
+                    <span style="{{ p.amountStyle }}">{{ p.amountFmt }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#B7935B;">{{ p.dupeTag }}</span>
+                    <button onClick="{{ p.onRemove }}" style="background:none; border:none; color:#3A4650; cursor:pointer; font-size:14px;" style-hover="color:#F0716E;">×</button>
+                  </div>
+                </sc-for>
+              </div>
+              <button onClick="{{ onConfirmImport }}" style="background:#34D399; color:#0A0D10; border:none; padding:12px; font-size:14px; font-weight:600; cursor:pointer; font-family:'IBM Plex Mono',monospace; letter-spacing:1px;">{{ importBtnLabel }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ importMsg }}" hint-placeholder-val="{{ false }}">
+            <div style="color:#34D399; font-family:'IBM Plex Mono',monospace; font-size:13px;">{{ importMsg }}</div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAssets }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; flex-direction:column; gap:20px; max-width:860px;">
+
+          <div style="background:#11161B; border:1px solid #1E262E; padding:20px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76;">BANK ACCOUNTS</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600;">{{ bankTotalFmt }}</div>
+            </div>
+            <sc-for list="{{ accountRows }}" as="a" hint-placeholder-count="4">
+              <div style="display:grid; grid-template-columns:1fr 160px 30px; gap:10px; align-items:center;">
+                <input value="{{ a.name }}" onChange="{{ a.onName }}" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px;">
+                <input value="{{ a.balance }}" onChange="{{ a.onBalance }}" placeholder="0" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px; font-family:'IBM Plex Mono',monospace; text-align:right;">
+                <button onClick="{{ a.onRemove }}" style="background:none; border:none; color:#3A4650; cursor:pointer; font-size:15px;" style-hover="color:#F0716E;">×</button>
+              </div>
+            </sc-for>
+            <button onClick="{{ onAddAccount }}" style="background:none; border:1px dashed #2E3A44; color:#7D8890; padding:8px; font-size:12px; cursor:pointer; font-family:'IBM Plex Mono',monospace;" style-hover="color:#34D399; border-color:#34D399;">+ Add account</button>
+          </div>
+
+          <div style="background:#11161B; border:1px solid #1E262E; padding:20px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76;">SHARES (NORDNET)</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600;">{{ sharesTotalFmt }}</div>
+            </div>
+            <div style="display:grid; grid-template-columns:110px 1fr 90px 110px 110px 30px; gap:10px; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:1px; color:#5C6B76;">
+              <span>TICKER</span><span>NAME</span><span style="text-align:right;">QTY</span><span style="text-align:right;">PRICE</span><span style="text-align:right;">VALUE</span><span></span>
+            </div>
+            <sc-for list="{{ shareRows }}" as="s" hint-placeholder-count="3">
+              <div style="display:grid; grid-template-columns:110px 1fr 90px 110px 110px 30px; gap:10px; align-items:center;">
+                <input value="{{ s.ticker }}" onChange="{{ s.onTicker }}" placeholder="EQNR" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px; font-family:'IBM Plex Mono',monospace;">
+                <input value="{{ s.name }}" onChange="{{ s.onName }}" placeholder="Company" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px;">
+                <input value="{{ s.qty }}" onChange="{{ s.onQty }}" placeholder="0" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px; font-family:'IBM Plex Mono',monospace; text-align:right;">
+                <input value="{{ s.price }}" onChange="{{ s.onPrice }}" placeholder="0,00" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px; font-family:'IBM Plex Mono',monospace; text-align:right;">
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; text-align:right;">{{ s.valueFmt }}</span>
+                <button onClick="{{ s.onRemove }}" style="background:none; border:none; color:#3A4650; cursor:pointer; font-size:15px;" style-hover="color:#F0716E;">×</button>
+              </div>
+            </sc-for>
+            <button onClick="{{ onAddShare }}" style="background:none; border:1px dashed #2E3A44; color:#7D8890; padding:8px; font-size:12px; cursor:pointer; font-family:'IBM Plex Mono',monospace;" style-hover="color:#34D399; border-color:#34D399;">+ Add holding</button>
+            <div style="border-top:1px solid #1E262E; padding-top:14px; display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:12px; color:#5C6B76;">Bulk price update — paste one per line: <span style="font-family:'IBM Plex Mono',monospace; color:#7D8890;">EQNR 342,50</span></div>
+              <div style="display:flex; gap:10px;">
+                <input value="{{ priceText }}" onChange="{{ onPriceText }}" placeholder="EQNR 342,50  DNB 228" style="flex:1; background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px; font-family:'IBM Plex Mono',monospace;">
+                <button onClick="{{ onApplyPrices }}" style="background:none; border:1px solid #2E3A44; color:#7D8890; padding:8px 14px; font-size:12px; cursor:pointer; font-family:'IBM Plex Mono',monospace;" style-hover="color:#34D399; border-color:#34D399;">Update</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#11161B; border:1px solid #1E262E; padding:20px; display:flex; flex-direction:column; gap:12px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:#5C6B76;">PROPERTY</div>
+            <div style="display:grid; grid-template-columns:1fr 200px; gap:10px; align-items:center;">
+              <span style="font-size:13px; color:#AEB9C2;">Apartment — estimated market value</span>
+              <input value="{{ apartment }}" onChange="{{ onApartment }}" placeholder="0" style="background:#0A0D10; border:1px solid #2E3A44; color:#E6EDF3; padding:8px 10px; font-size:13px; font-family:'IBM Plex Mono',monospace; text-align:right;">
+            </div>
+          </div>
+
+          <div style="border:1px solid #33231F; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="font-size:12px; color:#7D8890;">Wipes all transactions, accounts, holdings and passcode from this browser.</div>
+            <button onClick="{{ onReset }}" style="background:none; border:1px solid #6B3A36; color:#F0716E; padding:8px 14px; font-size:12px; cursor:pointer; font-family:'IBM Plex Mono',monospace;">{{ resetLabel }}</button>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#34D399&quot;,&quot;options&quot;:[&quot;#34D399&quot;,&quot;#5EEAD4&quot;,&quot;#7DD3FC&quot;,&quot;#F0B429&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Appearance&quot;},&quot;compact&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Appearance&quot;}}">
+class Component extends DCLogic {
+  state = {
+    loaded: false, locked: true, setupMode: false, passInput: '', passError: '',
+    view: 'overview',
+    tx: [], accounts: [], shares: [], apartment: '',
+    month: new Date().toISOString().slice(0, 7),
+    filter: '', importText: '', importAccount: '', preview: null, importMsg: '',
+    priceText: '', resetArmed: false
+  };
+
+  KEY = 'pfd_data_v1';
+  PASSKEY = 'pfd_pass_hash_v1';
+  CATS = ['Groceries','Transport','Dining','Shopping','Subscriptions','Bills','Housing','Health','Leisure','Income','Transfer','Other'];
+  RULES = [
+    [/rema|kiwi|coop|extra |bunnpris|meny|matkroken|joker |oda\.|dagligvar/i, 'Groceries'],
+    [/ruter|fram |vy\b|flytoget|widerøe|circle k|esso|shell|uno-x|bensin|drivstoff|parkering|easypark|autopass|bomring|ferje|taxi|bolt\b|uber/i, 'Transport'],
+    [/restaurant|kafe|café|cafe|kaffe|espresso|mcdonald|burger|pizza|sushi|peppes|egon |foodora|wolt|bakeri|bakehuset|starbucks/i, 'Dining'],
+    [/klarna|zalando|h&m|hennes|ikea|elkjøp|elkjop|power |komplett|jula|clas ohlson|xxl|intersport|vinted|amazon|nille|europris/i, 'Shopping'],
+    [/netflix|spotify|hbo|viaplay|disney|apple\.com|itunes|google \*|youtube|storytel|podimo|playstation|steam|onlyfans|patreon/i, 'Subscriptions'],
+    [/strøm|strom|tafjord|tibber|fjordkraft|telenor|telia|ice\b|forsikring|gjensidige|tryg\b|fremtind|kommune|renovasjon|lisens/i, 'Bills'],
+    [/husleie|felleskost|boliglån|boliglan|avdrag|renter |lån |obos/i, 'Housing'],
+    [/apotek|vitusapotek|boots |lege|tannlege|sykehus|fysio|optiker/i, 'Health'],
+    [/kino|vinmonopol|sats\b|elixia|trening|konsert|billett|teater|museum/i, 'Leisure'],
+    [/lønn|lonn|salary|feriepenger|skatteetaten|utbytte|dividend/i, 'Income'],
+    [/overføring|overforing|egen konto|nettgiro|sparing/i, 'Transfer']
+  ];
+
+  componentDidMount() {
+    let data = {};
+    try { data = JSON.parse(localStorage.getItem(this.KEY) || '{}'); } catch (e) {}
+    const hasPass = !!localStorage.getItem(this.PASSKEY);
+    const accounts = data.accounts && data.accounts.length ? data.accounts : [
+      { id: 'a1', name: 'SBM Checking', balance: '' },
+      { id: 'a2', name: 'SBM Savings', balance: '' },
+      { id: 'a3', name: 'SBM Credit Card', balance: '' },
+      { id: 'a4', name: 'Trumf Visa', balance: '' }
+    ];
+    this.setState({
+      loaded: true, setupMode: !hasPass, locked: true,
+      tx: data.tx || [], accounts, shares: data.shares || [], apartment: data.apartment || '', history: data.history || [],
+      importAccount: accounts[0].name
+    });
+  }
+
+  save() {
+    const { tx, accounts, shares, apartment } = this.state;
+    const bank = accounts.reduce((s, a) => s + this.num(a.balance), 0);
+    const sh = shares.reduce((s, x) => s + this.num(x.qty) * this.num(x.price), 0);
+    const apt = this.num(apartment);
+    const net = bank + sh + apt;
+    let history = this.state.history || [];
+    if (net !== 0 || history.length) {
+      const today = new Date().toISOString().slice(0, 10);
+      history = history.filter(h => h.date !== today)
+        .concat([{ date: today, net, bank, shares: sh, property: apt }])
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (history !== this.state.history) this.setState({ history });
+    }
+    localStorage.setItem(this.KEY, JSON.stringify({ tx, accounts, shares, apartment, history }));
+  }
+  set(patch) { this.setState(patch, () => this.save()); }
+
+  async hash(s) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pfd:' + s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  num(s) {
+    if (typeof s === 'number') return s;
+    if (!s) return 0;
+    let t = String(s).replace(/[\s\u00a0kr]/gi, '');
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    const n = parseFloat(t);
+    return isNaN(n) ? 0 : n;
+  }
+  fmtKr(n) {
+    const r = Math.round(n);
+    const s = Math.abs(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return (r < 0 ? '−' : '') + s + ' kr';
+  }
+  fmtAmt(n) {
+    const s = Math.abs(n).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return (n < 0 ? '−' : '+') + s;
+  }
+  fmtDate(iso) { return iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.'; }
+  monthLabel(key) {
+    const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return M[parseInt(key.slice(5, 7), 10) - 1] + ' ' + key.slice(0, 4);
+  }
+  categorize(desc, amount) {
+    for (const [re, cat] of this.RULES) if (re.test(desc)) return cat;
+    return amount > 0 ? 'Income' : 'Other';
+  }
+  uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  parseLines(text) {
+    const out = [];
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      let iso = null, dateStr = null;
+      let m = line.match(/(\d{2})[.\/-](\d{2})[.\/-](\d{4})/);
+      if (m) { iso = m[3] + '-' + m[2] + '-' + m[1]; dateStr = m[0]; }
+      else {
+        m = line.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (m) { iso = m[0]; dateStr = m[0]; }
+      }
+      if (!iso) continue;
+      let rest = line.split(dateStr).join(' ');
+      rest = rest.replace(/(\d{2})[.\/-](\d{2})[.\/-](\d{4})/g, ' ').replace(/(\d{4})-(\d{2})-(\d{2})/g, ' ');
+      const amts = rest.match(/-?\d{1,3}(?:[ .\u00a0]\d{3})+,\d{2}|-?\d+,\d{2}|-?\d+\.\d{2}/g);
+      if (!amts || !amts.length) continue;
+      const amtStr = amts[amts.length - 1];
+      const amount = this.num(amtStr);
+      let desc = rest;
+      for (const a of amts) desc = desc.split(a).join(' ');
+      desc = desc.replace(/\s+/g, ' ').trim().replace(/^[-–—*:;|]+|[-–—*:;|]+$/g, '').trim();
+      out.push({ date: iso, desc: desc || '(no description)', amount });
+    }
+    return out;
+  }
+
+  renderVals() {
+    const st = this.state;
+    const accent = this.props.accent ?? '#34D399';
+    const compact = this.props.compact ?? false;
+    const rowPad = compact ? '5px 16px' : '9px 16px';
+
+    // ---- lock ----
+    const showLock = st.loaded && st.locked;
+    const showApp = st.loaded && !st.locked;
+    const doSubmit = async () => {
+      const p = st.passInput;
+      if (st.setupMode) {
+        if (p.length < 4) return this.setState({ passError: 'Min 4 characters' });
+        localStorage.setItem(this.PASSKEY, await this.hash(p));
+        this.setState({ locked: false, setupMode: false, passInput: '', passError: '' });
+      } else {
+        const h = await this.hash(p);
+        if (h === localStorage.getItem(this.PASSKEY)) this.setState({ locked: false, passInput: '', passError: '' });
+        else this.setState({ passError: 'Wrong passcode', passInput: '' });
+      }
+    };
+
+    // ---- totals ----
+    const bankTotal = st.accounts.reduce((s, a) => s + this.num(a.balance), 0);
+    const sharesTotal = st.shares.reduce((s, x) => s + this.num(x.qty) * this.num(x.price), 0);
+    const apt = this.num(st.apartment);
+    const net = bankTotal + sharesTotal + apt;
+    const allocColors = [accent, '#5EAAD3', '#B7935B'];
+    const allocData = [['Bank', bankTotal], ['Shares', sharesTotal], ['Property', apt]];
+    const allocSegs = allocData.map(([name, v], i) => ({
+      style: { width: (net > 0 ? (v / net) * 100 : 0) + '%', background: allocColors[i], height: '100%' }
+    }));
+    const allocLegend = allocData.map(([name, v], i) => ({
+      name, valueFmt: this.fmtKr(v),
+      pct: net > 0 ? (v > 0 && (v / net) < 0.01 ? '<1%' : Math.round((v / net) * 100) + '%') : '—',
+      dotStyle: { width: '9px', height: '9px', background: allocColors[i], flexShrink: 0 }
+    }));
+
+    // ---- net worth history ----
+    const hist = [...(st.history || [])].sort((a, b) => a.date.localeCompare(b.date));
+    const hasHistory = hist.length >= 2;
+    let nwPoints = '', nwArea = '', nwChangeFmt = '', nwChangeStyle = {}, nwStartLabel = '', nwEndLabel = '', nwMaxFmt = '', nwMinFmt = '';
+    if (hasHistory) {
+      const vals = hist.map(h => h.net);
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      if (hi === lo) { hi += 1; lo -= 1; }
+      const W = 600, H = 170, top = 12, bot = 12;
+      const px = i => (i / (hist.length - 1)) * W;
+      const py = v => H - bot - ((v - lo) / (hi - lo)) * (H - top - bot);
+      const pts = hist.map((h, i) => px(i).toFixed(1) + ',' + py(h.net).toFixed(1));
+      nwPoints = pts.join(' ');
+      nwArea = 'M' + pts.join(' L') + ' L' + W + ',' + H + ' L0,' + H + ' Z';
+      const diff = vals[vals.length - 1] - vals[0];
+      nwChangeFmt = (diff >= 0 ? '+' : '') + this.fmtKr(diff);
+      nwChangeStyle = { fontFamily: "'IBM Plex Mono',monospace", fontSize: '14px', fontWeight: 600, color: diff >= 0 ? accent : '#F0716E' };
+      const fd = d => d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(2, 4);
+      nwStartLabel = fd(hist[0].date); nwEndLabel = fd(hist[hist.length - 1].date);
+      nwMaxFmt = this.fmtKr(hi); nwMinFmt = this.fmtKr(lo);
+    }
+
+    // ---- tx derived ----
+    const sorted = [...st.tx].sort((a, b) => b.date.localeCompare(a.date));
+    const negStyle = { fontFamily: "'IBM Plex Mono',monospace", fontSize: '13px', textAlign: 'right', color: '#E6EDF3', whiteSpace: 'nowrap' };
+    const posStyle = { ...negStyle, color: accent };
+    const amtStyle = n => n > 0 ? posStyle : negStyle;
+
+    const recentTx = sorted.slice(0, 8).map(t => ({
+      dateFmt: this.fmtDate(t.date), desc: t.desc, amountFmt: this.fmtAmt(t.amount), amountStyle: amtStyle(t.amount)
+    }));
+
+    // trend: 6 months ending at current month
+    const mk = st.month;
+    const trendKeys = [];
+    let [yy, mm] = [parseInt(mk.slice(0, 4), 10), parseInt(mk.slice(5, 7), 10)];
+    for (let i = 5; i >= 0; i--) {
+      let y = yy, m = mm - i;
+      while (m < 1) { m += 12; y--; }
+      trendKeys.push(y + '-' + String(m).padStart(2, '0'));
+    }
+    const spendOf = key => st.tx.filter(t => t.date.slice(0, 7) === key && t.amount < 0).reduce((s, t) => s - t.amount, 0);
+    const trendVals = trendKeys.map(spendOf);
+    const trendMax = Math.max(...trendVals, 1);
+    const trendBars = trendKeys.map((k, i) => ({
+      label: this.monthLabel(k).slice(0, 3),
+      amountK: trendVals[i] > 0 ? Math.round(trendVals[i] / 1000) + 'k' : '',
+      style: { height: Math.max((trendVals[i] / trendMax) * 100, 2) + '%', background: k === mk ? accent : '#2E3A44', width: '100%' }
+    }));
+
+    // month view
+    const monthTx = sorted.filter(t => t.date.slice(0, 7) === mk);
+    const monthSpend = monthTx.filter(t => t.amount < 0).reduce((s, t) => s - t.amount, 0);
+    const monthIn = monthTx.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+    const prevKey = trendKeys[4];
+    const prevSpend = spendOf(prevKey);
+    let momFmt = '—', momColor = '#7D8890';
+    if (prevSpend > 0 && monthSpend > 0) {
+      const pct = ((monthSpend - prevSpend) / prevSpend) * 100;
+      momFmt = (pct > 0 ? '+' : '') + pct.toFixed(0) + '%';
+      momColor = pct > 0 ? '#F0716E' : accent;
+    }
+    const byCat = {};
+    for (const t of monthTx) if (t.amount < 0) byCat[t.category] = (byCat[t.category] || 0) - t.amount;
+    const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const catMax = catEntries.length ? catEntries[0][1] : 1;
+    const catBars = catEntries.map(([name, v]) => ({
+      name, amountFmt: this.fmtKr(v),
+      barStyle: { width: (v / catMax) * 100 + '%', height: '100%', background: accent, opacity: 0.85 }
+    }));
+
+    const catOpts = this.CATS.map(v => ({ v }));
+    const f = st.filter.toLowerCase();
+    const txRows = monthTx
+      .filter(t => !f || t.desc.toLowerCase().includes(f) || (t.account || '').toLowerCase().includes(f) || t.category.toLowerCase().includes(f))
+      .map(t => ({
+        dateFmt: this.fmtDate(t.date), desc: t.desc, account: t.account || '', category: t.category, catOpts,
+        amountFmt: this.fmtAmt(t.amount), amountStyle: amtStyle(t.amount),
+        onCat: e => this.set({ tx: st.tx.map(x => x.id === t.id ? { ...x, category: e.target.value } : x) }),
+        onRemove: () => this.set({ tx: st.tx.filter(x => x.id !== t.id) })
+      }));
+
+    // ---- import ----
+    const accountOpts = st.accounts.map(a => ({ v: a.name }));
+    const dupeSet = new Set(st.tx.map(t => t.date + '|' + t.amount + '|' + t.desc.toLowerCase()));
+    const preview = st.preview || [];
+    const newCount = preview.filter(p => !dupeSet.has(p.date + '|' + p.amount + '|' + p.desc.toLowerCase())).length;
+    const previewRows = preview.map(p => {
+      const isDupe = dupeSet.has(p.date + '|' + p.amount + '|' + p.desc.toLowerCase());
+      return {
+        dateFmt: p.date.slice(8, 10) + '.' + p.date.slice(5, 7) + '.' + p.date.slice(2, 4),
+        desc: p.desc, category: p.category, catOpts,
+        amountFmt: this.fmtAmt(p.amount), amountStyle: amtStyle(p.amount),
+        dupeTag: isDupe ? 'DUPE' : '',
+        rowStyle: { display: 'grid', gridTemplateColumns: '70px minmax(120px,1fr) 130px 100px 44px 26px', alignItems: 'center', gap: '10px', padding: '7px 12px', borderBottom: '1px solid #161C22', opacity: isDupe ? 0.45 : 1 },
+        onCat: e => this.setState({ preview: preview.map(x => x.pid === p.pid ? { ...x, category: e.target.value } : x) }),
+        onRemove: () => this.setState({ preview: preview.filter(x => x.pid !== p.pid) })
+      };
+    });
+
+    const onParse = () => {
+      const rows = this.parseLines(st.importText).map(r => ({
+        ...r, pid: this.uid(), category: this.categorize(r.desc, r.amount)
+      }));
+      this.setState({ preview: rows, importMsg: rows.length ? '' : 'No transactions found — each line needs a date and an amount.' });
+    };
+    const onConfirmImport = () => {
+      const fresh = preview
+        .filter(p => !dupeSet.has(p.date + '|' + p.amount + '|' + p.desc.toLowerCase()))
+        .map(p => ({ id: this.uid(), date: p.date, desc: p.desc, amount: p.amount, category: p.category, account: st.importAccount }));
+      this.set({ tx: [...st.tx, ...fresh], preview: null, importText: '', importMsg: 'Imported ' + fresh.length + ' transactions ✓' });
+    };
+
+    // ---- assets ----
+    const accountRows = st.accounts.map(a => ({
+      name: a.name, balance: a.balance,
+      onName: e => this.set({ accounts: st.accounts.map(x => x.id === a.id ? { ...x, name: e.target.value } : x) }),
+      onBalance: e => this.set({ accounts: st.accounts.map(x => x.id === a.id ? { ...x, balance: e.target.value } : x) }),
+      onRemove: () => this.set({ accounts: st.accounts.filter(x => x.id !== a.id) })
+    }));
+    const shareRows = st.shares.map(s => ({
+      ticker: s.ticker, name: s.name, qty: s.qty, price: s.price,
+      valueFmt: this.fmtKr(this.num(s.qty) * this.num(s.price)),
+      onTicker: e => this.set({ shares: st.shares.map(x => x.id === s.id ? { ...x, ticker: e.target.value.toUpperCase() } : x) }),
+      onName: e => this.set({ shares: st.shares.map(x => x.id === s.id ? { ...x, name: e.target.value } : x) }),
+      onQty: e => this.set({ shares: st.shares.map(x => x.id === s.id ? { ...x, qty: e.target.value } : x) }),
+      onPrice: e => this.set({ shares: st.shares.map(x => x.id === s.id ? { ...x, price: e.target.value } : x) }),
+      onRemove: () => this.set({ shares: st.shares.filter(x => x.id !== s.id) })
+    }));
+    const onApplyPrices = () => {
+      const updates = {};
+      for (const m of st.priceText.matchAll(/([A-Za-zÆØÅæøå0-9.\-]+)[\s:=]+(-?[\d.,]+)/g)) updates[m[1].toUpperCase()] = this.num(m[2]);
+      this.set({ shares: st.shares.map(x => updates[x.ticker.toUpperCase()] != null ? { ...x, price: String(updates[x.ticker.toUpperCase()]).replace('.', ',') } : x), priceText: '' });
+    };
+
+    const onLoadDemo = () => {
+      const y = mk.slice(0, 4), m = mk.slice(5, 7);
+      const pm = trendKeys[4], ppm = trendKeys[3];
+      const D = (key, day, desc, amount, account) => ({ id: this.uid(), date: key + '-' + day, desc, amount, category: this.categorize(desc, amount), account });
+      const tx = [
+        D(mk, '01', 'LØNN ARBEIDSGIVER AS', 42500, 'SBM Checking'),
+        D(mk, '01', 'HUSLEIE FELLESKOSTNADER', -4890, 'SBM Checking'),
+        D(mk, '02', 'REMA 1000 MOA', -643.2, 'SBM Checking'),
+        D(mk, '03', 'RUTER APP', -449, 'Trumf Visa'),
+        D(mk, '04', 'NETFLIX.COM', -139, 'Trumf Visa'),
+        D(mk, '05', 'KIWI 334 SENTRUM', -412.5, 'SBM Checking'),
+        D(mk, '06', 'WOLT OSLO', -289, 'Trumf Visa'),
+        D(mk, '08', 'VINMONOPOLET', -534, 'SBM Checking'),
+        D(mk, '09', 'SPOTIFY AB', -129, 'Trumf Visa'),
+        D(mk, '10', 'TAFJORD KRAFT STRØM', -1240, 'SBM Checking'),
+        D(mk, '12', 'XXL SPORT', -1199, 'SBM Credit Card'),
+        D(mk, '14', 'MENY CC VEST', -892.4, 'SBM Checking'),
+        D(mk, '15', 'OVERFØRING SPARING', -5000, 'SBM Checking'),
+        D(pm, '01', 'LØNN ARBEIDSGIVER AS', 42500, 'SBM Checking'),
+        D(pm, '01', 'HUSLEIE FELLESKOSTNADER', -4890, 'SBM Checking'),
+        D(pm, '03', 'REMA 1000 MOA', -1120.8, 'SBM Checking'),
+        D(pm, '05', 'ESSO BENSIN', -740, 'Trumf Visa'),
+        D(pm, '07', 'PEPPES PIZZA', -458, 'Trumf Visa'),
+        D(pm, '09', 'ELKJØP MEGASTORE', -2490, 'SBM Credit Card'),
+        D(pm, '11', 'KIWI 334 SENTRUM', -689.3, 'SBM Checking'),
+        D(pm, '13', 'TELENOR MOBIL', -429, 'SBM Checking'),
+        D(pm, '18', 'SATS TRENING', -659, 'SBM Checking'),
+        D(pm, '22', 'APOTEK 1', -234, 'SBM Checking'),
+        D(ppm, '01', 'LØNN ARBEIDSGIVER AS', 42500, 'SBM Checking'),
+        D(ppm, '02', 'HUSLEIE FELLESKOSTNADER', -4890, 'SBM Checking'),
+        D(ppm, '04', 'COOP EXTRA', -932.1, 'SBM Checking'),
+        D(ppm, '08', 'VY TOG', -820, 'Trumf Visa'),
+        D(ppm, '12', 'IKEA FURUSET', -1875, 'SBM Credit Card'),
+        D(ppm, '16', 'FOODORA', -312, 'Trumf Visa'),
+        D(ppm, '20', 'GJENSIDIGE FORSIKRING', -1580, 'SBM Checking')
+      ];
+      this.set({
+        tx,
+        accounts: [
+          { id: 'a1', name: 'SBM Checking', balance: '48 250' },
+          { id: 'a2', name: 'SBM Savings', balance: '215 000' },
+          { id: 'a3', name: 'SBM Credit Card', balance: '-8 640' },
+          { id: 'a4', name: 'Trumf Visa', balance: '-3 120' }
+        ],
+        shares: [
+          { id: 's1', ticker: 'EQNR', name: 'Equinor', qty: '25', price: '312,40' },
+          { id: 's2', ticker: 'DNB', name: 'DNB Bank', qty: '40', price: '228,10' },
+          { id: 's3', ticker: 'NHY', name: 'Norsk Hydro', qty: '120', price: '71,86' }
+        ],
+        apartment: '4 850 000',
+        history: trendKeys.map((k, i) => ({
+          date: k + '-01',
+          net: 4980000 + i * 24000 + (i % 2 ? 8500 : -6200),
+          bank: 240000 + i * 2000, shares: 24000 + i * 300, property: 4716000 + i * 21700
+        }))
+      });
+    };
+
+    const onReset = () => {
+      if (!st.resetArmed) return this.setState({ resetArmed: true });
+      localStorage.removeItem(this.KEY);
+      localStorage.removeItem(this.PASSKEY);
+      location.reload();
+    };
+
+    // ---- nav ----
+    const TABS = [['overview', 'Overview'], ['transactions', 'Transactions'], ['import', 'Import'], ['assets', 'Assets']];
+    const tabBase = { background: 'none', border: 'none', padding: '16px 14px', fontSize: '13px', cursor: 'pointer', fontFamily: "'IBM Plex Mono',monospace", letterSpacing: '0.5px', borderBottom: '2px solid transparent' };
+    const tabs = TABS.map(([id, label]) => ({
+      label,
+      style: st.view === id ? { ...tabBase, color: '#E6EDF3', borderBottom: '2px solid ' + accent } : { ...tabBase, color: '#5C6B76' },
+      onClick: () => this.setState({ view: id, resetArmed: false })
+    }));
+
+    // month nav
+    const shift = d => {
+      let y = parseInt(mk.slice(0, 4), 10), m = parseInt(mk.slice(5, 7), 10) + d;
+      while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; }
+      this.setState({ month: y + '-' + String(m).padStart(2, '0') });
+    };
+
+    return {
+      // lock
+      showLock, showApp,
+      lockTitle: st.setupMode ? 'Set a passcode' : 'Unlock',
+      lockBtn: st.setupMode ? 'SET & UNLOCK' : 'UNLOCK',
+      passInput: st.passInput, passError: st.passError,
+      onPassInput: e => this.setState({ passInput: e.target.value, passError: '' }),
+      onPassKey: e => { if (e.key === 'Enter') doSubmit(); },
+      onLockSubmit: doSubmit,
+      onLock: () => this.setState({ locked: true, passInput: '', passError: '' }),
+      // nav
+      tabs,
+      isOverview: st.view === 'overview', isTransactions: st.view === 'transactions',
+      isImport: st.view === 'import', isAssets: st.view === 'assets',
+      // overview
+      netWorthFmt: this.fmtKr(net), isEmpty: st.tx.length === 0 && sharesTotal === 0 && apt === 0,
+      allocSegs, allocLegend, trendBars, recentTx, noTx: sorted.length === 0,
+      hasHistory, noHistory: !hasHistory, nwPoints, nwArea, nwStroke: accent,
+      nwChangeFmt, nwChangeStyle, nwStartLabel, nwEndLabel, nwMaxFmt, nwMinFmt,
+      onLoadDemo,
+      // transactions
+      monthLabel: this.monthLabel(mk),
+      onPrevMonth: () => shift(-1), onNextMonth: () => shift(1),
+      monthSpendFmt: this.fmtKr(monthSpend), monthInFmt: this.fmtKr(monthIn),
+      momFmt, momStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '20px', fontWeight: 600, color: momColor },
+      hasCatBars: catBars.length > 0, catBars,
+      filter: st.filter, onFilter: e => this.setState({ filter: e.target.value }),
+      txRows, noTxRows: txRows.length === 0,
+      // import
+      importAccount: st.importAccount, onImportAccount: e => this.setState({ importAccount: e.target.value }),
+      accountOpts,
+      importText: st.importText, onImportText: e => this.setState({ importText: e.target.value, importMsg: '' }),
+      onParse, hasPreview: preview.length > 0, previewRows,
+      previewSummary: 'PREVIEW · ' + preview.length + ' PARSED · ' + newCount + ' NEW',
+      onFlipSigns: () => this.setState({ preview: preview.map(p => ({ ...p, amount: -p.amount, category: this.categorize(p.desc, -p.amount) })) }),
+      onConfirmImport, importBtnLabel: 'IMPORT ' + newCount + ' TRANSACTIONS',
+      importMsg: st.importMsg,
+      // assets
+      bankTotalFmt: this.fmtKr(bankTotal), sharesTotalFmt: this.fmtKr(sharesTotal),
+      accountRows, onAddAccount: () => this.set({ accounts: [...st.accounts, { id: this.uid(), name: 'New account', balance: '' }] }),
+      shareRows, onAddShare: () => this.set({ shares: [...st.shares, { id: this.uid(), ticker: '', name: '', qty: '', price: '' }] }),
+      priceText: st.priceText, onPriceText: e => this.setState({ priceText: e.target.value }),
+      onApplyPrices,
+      apartment: st.apartment, onApartment: e => this.set({ apartment: e.target.value }),
+      onReset, resetLabel: st.resetArmed ? 'CLICK AGAIN TO CONFIRM' : 'RESET ALL DATA'
+    };
+  }
+}
+</script>
+</body>
+</html>

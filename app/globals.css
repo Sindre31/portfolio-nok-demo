@@ -1,0 +1,57 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0a0d10;
+  color: #e6edf3;
+  font-family: var(--font-sans), sans-serif;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus {
+  outline: 1px solid #2e3a44;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* hover states from the design (no transitions beyond color changes) */
+.ghost:hover {
+  border-color: #34d399 !important;
+  color: #34d399 !important;
+}
+
+.xbtn:hover {
+  color: #f0716e !important;
+}
+
+/* On phones the top bar becomes two rows: brand + LOCK, then the tab strip
+   full-width underneath (it scrolls sideways if needed). */
+@media (max-width: 720px) {
+  .tabsrow {
+    order: 3;
+    /* the element's inline flex: 1 sets flex-basis: 0, so force full width */
+    flex-basis: 100% !important;
+    min-width: 0 !important;
+  }
+  .tabsrow button {
+    padding: 12px 10px !important;
+  }
+}
